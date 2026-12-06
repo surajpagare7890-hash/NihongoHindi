@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nihongo Hindi</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f5f9;
+  color: #222;
+}
+
+header {
+  background: #b91c1c;
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 17px;
+  margin: 8px 0;
+  background: white;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+button {
+  border: none;
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: #b91c1c;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  margin: 4px 2px;
+}
+
+button.secondary {
+  background: #333;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.result {
+  background: #fff7f7;
+  border: 1px solid #fecaca;
+  padding: 15px;
+  border-radius: 10px;
+  min-height: 65px;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #666;
+  font-size: 13px;
+}
+
+.word {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+}
+.menu-button {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: white;
+  color: #b91c1c;
+  font-size: 26px;
+  padding: 5px 12px;
+}
+
+header {
+  position: relative;
+}
+
+.menu-panel {
+  display: none;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  margin: 10px;
+  box-shadow: 0 2px 10px #0002;
+}
+
+.menu-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  color: #222;
+  border-bottom: 1px solid #eee;
+}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b91c1c">
+</head>
+
+<body>
+<header>
+<div class="menu-panel" id="menuPanel">
+  <button onclick="goToSection('translator')">🌐 Translator</button>
+  <button onclick="goToSection('dictionary')">📚 Dictionary</button>
+  <button onclick="goToSection('favorites')">⭐ Favorites</button>
+  <button onclick="goToSection('history')">🕘 History</button>
+  <button onclick="goToSection('numberConverter')">🔢 Number Converter</button>
+</div>
+<button type="button" class="menu-button" onclick="toggleMenu()">☰</button>  
+  <h1>日本語 Nihongo Hindi</h1>
+  <p>Learn Hindi Through Japanese</p>
+</header>
+
+<div class="container">
+
+ <div class="card" id="translator">
+    <h3>🌐 Translator</h3>
+
+    <label>Translation Direction</label>
+
+    <select id="direction">
+      <option value="ja|hi">Japanese → Hindi</option>
+      <option value="hi|ja">Hindi → Japanese</option>
+    </select>
+
+    <textarea id="input"
+      placeholder="Enter Japanese or Hindi text..."></textarea>
+
+    <button onclick="translateText()" id="translateBtn">
+      Translate
+    </button>
+
+    <button class="secondary" onclick="startVoice()">
+      🎤 Speak
+    </button>
+
+    <button class="secondary" onclick="clearText()">
+      Clear
+    </button>
+
+    <h3>Translation Result</h3>
+
+    <div class="result" id="result">
+      Translation will appear here.
+    </div>
+
+    <button onclick="speakResult()" class="secondary">
+      🔊 Listen
+    </button>
+
+    <button onclick="saveFavorite()" class="secondary">
+      ⭐ Favorite
+    </button>
+
+    <p class="small" id="status">
+      Ready to translate.
+    </p>
+  </div>
+
+  <div class="card" id="dictionarySection">
+    <h3>📚 Offline Basic Dictionary</h3>
+    <div id="dictionary"></div>
+  </div>
+
+  <div class="card" id="favoritesSection">
+    <h3>⭐ Favorite Words</h3>
+    <div id="favorites"></div>
+  </div>
+
+  <div class="card">
+    <h3>🕘 Translation History</h3>
+    <div id="history"></div>
+    <button class="secondary" onclick="clearHistory()">
+      Clear History
+    </button>
+  </div>
+
+</div>
+
+<footer>
+  Nihongo Hindi © 2026
+  <p>Learn Hindi the Easy Way</p>
+</footer>
+
+<script>
+
+const input = document.getElementById("input");
+const result = document.getElementById("result");
+const direction = document.getElementById("direction");
+const statusText = document.getElementById("status");
+
+let lastTranslation = "";
+const dictionary = [
+  // Greetings
+  ["こんにちは","Konnichiwa","नमस्ते","Greetings"],
+  ["おはよう","Ohayou","सुप्रभात","Greetings"],
+  ["こんばんは","Konbanwa","शुभ संध्या","Greetings"],
+  ["ありがとう","Arigatou","धन्यवाद","Greetings"],
+  ["どうも","Doumo","बहुत धन्यवाद","Greetings"],
+  ["さようなら","Sayounara","अलविदा","Greetings"],
+  ["すみません","Sumimasen","माफ कीजिए","Greetings"],
+  ["ごめんなさい","Gomen nasai","मुझे माफ करें","Greetings"],
+  ["はい","Hai","हाँ","Greetings"],
+  ["いいえ","Iie","नहीं","Greetings"],
+
+  // Numbers
+  ["一","Ichi","एक","Numbers"],
+  ["二","Ni","दो","Numbers"],
+  ["三","San","तीन","Numbers"],
+  ["四","Yon","चार","Numbers"],
+  ["五","Go","पाँच","Numbers"],
+  ["六","Roku","छह","Numbers"],
+  ["七","Nana","सात","Numbers"],
+  ["八","Hachi","आठ","Numbers"],
+  ["九","Kyuu","नौ","Numbers"],
+  ["十","Juu","दस","Numbers"],
+
+  // Food
+  ["水","Mizu","पानी","Food"],
+  ["食べ物","Tabemono","खाना","Food"],
+  ["ご飯","Gohan","चावल / भोजन","Food"],
+  ["パン","Pan","ब्रेड","Food"],
+  ["牛乳","Gyuunyuu","दूध","Food"],
+  ["お茶","Ocha","चाय","Food"],
+  ["りんご","Ringo","सेब","Food"],
+  ["バナナ","Banana","केला","Food"],
+  ["魚","Sakana","मछली","Food"],
+  ["肉","Niku","मांस","Food"],
+
+  // Family
+  ["家族","Kazoku","परिवार","Family"],
+  ["父","Chichi","पिता","Family"],
+  ["母","Haha","माता","Family"],
+  ["兄","Ani","बड़ा भाई","Family"],
+  ["姉","Ane","बड़ी बहन","Family"],
+  ["弟","Otouto","छोटा भाई","Family"],
+  ["妹","Imouto","छोटी बहन","Family"],
+  ["子供","Kodomo","बच्चा","Family"],
+  ["夫","Otto","पति","Family"],
+  ["妻","Tsuma","पत्नी","Family"],
+
+  // Places
+  ["駅","Eki","रेलवे स्टेशन","Places"],
+  ["病院","Byouin","अस्पताल","Places"],
+  ["銀行","Ginkou","बैंक","Places"],
+  ["店","Mise","दुकान","Places"],
+  ["公園","Kouen","पार्क","Places"],
+  ["学校","Gakkou","स्कूल","Places"],
+  ["会社","Kaisha","कंपनी","Places"],
+  ["図書館","Toshokan","पुस्तकालय","Places"],
+  ["空港","Kuukou","हवाई अड्डा","Places"],
+  ["ホテル","Hoteru","होटल","Places"],
+
+  // Feelings
+  ["嬉しい","Ureshii","खुश","Feelings"],
+  ["悲しい","Kanashii","उदास","Feelings"],
+  ["楽しい","Tanoshii","मज़ेदार","Feelings"],
+  ["怖い","Kowai","डरावना","Feelings"],
+  ["寂しい","Sabishii","अकेला महसूस करना","Feelings"],
+  ["安心","Anshin","राहत","Feelings"],
+  ["怒り","Ikari","गुस्सा","Feelings"],
+  ["好き","Suki","पसंद","Feelings"],
+  ["嫌い","Kirai","नापसंद","Feelings"],
+  ["愛","Ai","प्यार","Feelings"],
+
+  // Shopping
+  ["買う","Kau","खरीदना","Shopping"],
+  ["売る","Uru","बेचना","Shopping"],
+  ["値段","Nedan","कीमत","Shopping"],
+  ["お金","Okane","पैसा","Shopping"],
+  ["安い","Yasui","सस्ता","Shopping"],
+  ["高い","Takai","महँगा","Shopping"],
+  ["財布","Saifu","बटुआ","Shopping"],
+  ["服","Fuku","कपड़े","Shopping"],
+  ["靴","Kutsu","जूते","Shopping"],
+  ["店員","Tenin","दुकानदार","Shopping"],
+
+  // Animals
+  ["犬","Inu","कुत्ता","Animals"],
+  ["猫","Neko","बिल्ली","Animals"],
+  ["鳥","Tori","पक्षी","Animals"],
+  ["馬","Uma","घोड़ा","Animals"],
+  ["牛","Ushi","गाय","Animals"],
+  ["豚","Buta","सूअर","Animals"],
+  ["魚","Sakana","मछली","Animals"],
+  ["兎","Usagi","खरगोश","Animals"],
+  ["象","Zou","हाथी","Animals"],
+  ["猿","Saru","बंदर","Animals"],
+
+  // Body Parts
+  ["頭","Atama","सिर","Body Parts"],
+  ["顔","Kao","चेहरा","Body Parts"],
+  ["目","Me","आँख","Body Parts"],
+  ["耳","Mimi","कान","Body Parts"],
+  ["鼻","Hana","नाक","Body Parts"],
+  ["口","Kuchi","मुँह","Body Parts"],
+  ["歯","Ha","दाँत","Body Parts"],
+  ["手","Te","हाथ","Body Parts"],
+  ["足","Ashi","पैर","Body Parts"],
+  ["心臓","Shinzou","दिल","Body Parts"],
+
+  // Colors
+  ["赤","Aka","लाल","Colors"],
+  ["青","Ao","नीला","Colors"],
+  ["白","Shiro","सफेद","Colors"],
+  ["黒","Kuro","काला","Colors"],
+  ["黄色","Kiiro","पीला","Colors"],
+  ["緑","Midori","हरा","Colors"],
+  ["茶色","Chairo","भूरा","Colors"],
+  ["紫","Murasaki","बैंगनी","Colors"],
+  ["灰色","Haiiro","धूसर","Colors"],
+  ["ピンク","Pinku","गुलाबी","Colors"],
+
+  // Time & Days
+  ["今日","Kyou","आज","Time & Days"],
+  ["明日","Ashita","कल","Time & Days"],
+  ["昨日","Kinou","बीता हुआ कल","Time & Days"],
+  ["朝","Asa","सुबह","Time & Days"],
+  ["昼","Hiru","दोपहर","Time & Days"],
+  ["夜","Yoru","रात","Time & Days"],
+  ["今","Ima","अभी","Time & Days"],
+  ["時間","Jikan","समय","Time & Days"],
+  ["月曜日","Getsuyoubi","सोमवार","Time & Days"],
+  ["日曜日","Nichiyoubi","रविवार","Time & Days"],
+
+  // Education
+  ["大学","Daigaku","विश्वविद्यालय","Education"],
+  ["勉強","Benkyou","पढ़ाई","Education"],
+  ["教室","Kyoushitsu","कक्षा","Education"],
+  ["試験","Shiken","परीक्षा","Education"],
+  ["質問","Shitsumon","सवाल","Education"],
+  ["答え","Kotae","जवाब","Education"],
+  ["漢字","Kanji","कांजी लिपि","Education"],
+  ["日本語","Nihongo","जापानी भाषा","Education"],
+  ["英語","Eigo","अंग्रेज़ी भाषा","Education"],
+  ["辞書","Jisho","शब्दकोश","Education"],
+
+  // Travel
+  ["旅行","Ryokou","यात्रा","Travel"],
+  ["飛行機","Hikouki","हवाई जहाज़","Travel"],
+  ["電車","Densha","ट्रेन","Travel"],
+  ["バス","Basu","बस","Travel"],
+  ["自転車","Jitensha","साइकिल","Travel"],
+  ["地図","Chizu","नक्शा","Travel"],
+  ["切符","Kippu","टिकट","Travel"],
+  ["道","Michi","रास्ता","Travel"],
+  ["入口","Iriguchi","प्रवेश द्वार","Travel"],
+  ["出口","Deguchi","निकास द्वार","Travel"],
+
+  // Verbs
+  ["食べる","Taberu","खाना","Verbs"],
+  ["飲む","Nomu","पीना","Verbs"],
+  ["見る","Miru","देखना","Verbs"],
+  ["聞く","Kiku","सुनना","Verbs"],
+  ["話す","Hanasu","बोलना","Verbs"],
+  ["読む","Yomu","पढ़ना","Verbs"],
+  ["書く","Kaku","लिखना","Verbs"],
+  ["行く","Iku","जाना","Verbs"],
+  ["来る","Kuru","आना","Verbs"],
+  ["帰る","Kaeru","वापस जाना","Verbs"],
+
+  // Nature
+  ["山","Yama","पहाड़","Nature"],
+  ["川","Kawa","नदी","Nature"],
+  ["海","Umi","समुद्र","Nature"],
+  ["花","Hana","फूल","Nature"],
+  ["木","Ki","पेड़","Nature"],
+  ["森","Mori","जंगल","Nature"],
+  ["空","Sora","आकाश","Nature"],
+  ["月","Tsuki","चाँद","Nature"],
+  ["星","Hoshi","तारा","Nature"],
+  ["石","Ishi","पत्थर","Nature"],
+
+  // Clothing
+  ["シャツ","Shatsu","शर्ट","Clothing"],
+  ["ズボン","Zubon","पतलून","Clothing"],
+  ["帽子","Boushi","टोपी","Clothing"],
+  ["上着","Uwagi","जैकेट","Clothing"],
+  ["スカート","Sukaato","स्कर्ट","Clothing"],
+  ["靴下","Kutsushita","मोज़े","Clothing"],
+  ["眼鏡","Megane","चश्मा","Clothing"],
+  ["時計","Tokei","घड़ी","Clothing"],
+  ["手袋","Tebukuro","दस्ताने","Clothing"],
+  ["傘","Kasa","छाता","Clothing"],
+
+  // Home
+  ["部屋","Heya","कमरा","Home"],
+  ["台所","Daidokoro","रसोई","Home"],
+  ["窓","Mado","खिड़की","Home"],
+  ["ドア","Doa","दरवाज़ा","Home"],
+  ["机","Tsukue","मेज़","Home"],
+  ["椅子","Isu","कुर्सी","Home"],
+  ["ベッド","Beddo","बिस्तर","Home"],
+  ["冷蔵庫","Reizouko","फ्रिज","Home"],
+  ["テレビ","Terebi","टेलीविज़न","Home"],
+  ["電気","Denki","बिजली","Home"],
+
+  // Work
+  ["働く","Hataraku","काम करना","Work"],
+  ["会社員","Kaishain","कंपनी कर्मचारी","Work"],
+  ["会議","Kaigi","बैठक","Work"],
+  ["給料","Kyuuryou","वेतन","Work"],
+  ["休み","Yasumi","छुट्टी","Work"],
+  ["電話","Denwa","टेलीफोन","Work"],
+  ["メール","Meeru","ईमेल","Work"],
+  ["書類","Shorui","दस्तावेज़","Work"],
+  ["工場","Koujou","कारखाना","Work"],
+  ["仕事場","Shigotoba","कार्यस्थल","Work"],
+  // Weather
+  ["天気","Tenki","मौसम","Weather"],
+  ["雨","Ame","बारिश","Weather"],
+  ["雪","Yuki","बर्फ","Weather"],
+  ["風","Kaze","हवा","Weather"],
+  ["太陽","Taiyou","सूरज","Weather"],
+  ["暑い","Atsui","गर्म","Weather"],
+  ["寒い","Samui","ठंडा","Weather"],
+  ["晴れ","Hare","साफ मौसम","Weather"],
+  ["曇り","Kumori","बादल छाए होना","Weather"],
+  ["台風","Taifuu","तूफान","Weather"],
+  // Daily Life
+  ["私","Watashi","मैं","Daily Life"],
+  ["あなた","Anata","आप","Daily Life"],
+  ["友達","Tomodachi","दोस्त","Daily Life"],
+  ["学校","Gakkou","स्कूल","Daily Life"],
+  ["先生","Sensei","शिक्षक","Daily Life"],
+  ["学生","Gakusei","विद्यार्थी","Daily Life"],
+  ["本","Hon","किताब","Daily Life"],
+  ["車","Kuruma","कार","Daily Life"],
+  ["家","Ie","घर","Daily Life"],
+  ["仕事","Shigoto","काम","Daily Life"]
+];
+
+function showDictionary() {
+  const area = document.getElementById("dictionary");
+
+  area.innerHTML = `
+    <input id="wordSearch" placeholder="Search Japanese / Romaji / Hindi">
+    <select id="wordCategory">
+      <option value="All">All Categories</option>
+      ${[...new Set(dictionary.map(w => w[3]))]
+        .map(c => `<option value="${c}">${c}</option>`).join("")}
+    </select>
+    <div id="wordResults"></div>
+  `;
+
+  const search = document.getElementById("wordSearch");
+  const category = document.getElementById("wordCategory");
+  const results = document.getElementById("wordResults");
+
+  function displayWords() {
+    const q = search.value.toLowerCase();
+    const cat = category.value;
+
+    const filtered = dictionary.filter(w =>
+      (cat === "All" || w[3] === cat) &&
+      w.join(" ").toLowerCase().includes(q)
+    );
+
+    results.innerHTML = filtered.map(w => `
+      <div class="word">
+        <strong>${w[0]}</strong><br>
+        Romaji: ${w[1]}<br>
+        हिंदी: ${w[2]}<br>
+        Category: ${w[3]}
+      </div>
+    `).join("") || "कोई शब्द नहीं मिला।";
+  }
+
+  search.addEventListener("input", displayWords);
+  category.addEventListener("change", displayWords);
+  displayWords();
+}
+
+
+// Roman Hindi to Hindi converter
+async function convertRomanHindi() {
+    const input = document.getElementById("inputText").value.trim();
+
+    if (!input) {
+        alert("Please enter Roman Hindi text");
+        return;
+    }
+
+    const output = document.getElementById("resultText");
+
+    output.innerText = "Converting...";
+
+    try {
+        const url =
+            "https://inputtools.google.com/request?text=" +
+            encodeURIComponent(input) +
+            "&itc=hi-t-i0-und&num=1";
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data[0] === "SUCCESS") {
+            output.innerText = data[1][0][1][0];
+        } else {
+            output.innerText = "Conversion not available";
+        }
+    } catch (error) {
+        output.innerText = "Internet connection error";
+    }
+
+}
+async function translateText() {
+
+  const text = input.value.trim();
+
+  if (!text) {
+    statusText.textContent = "Please enter some text.";
+    return;
+  }
+
+  const pair = direction.value;
+  const btn = document.getElementById("translateBtn");
+
+  btn.disabled = true;
+  statusText.textContent = "Translating...";
+
+  try {
+
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(text) +
+      "&langpair=" + pair;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.responseStatus !== 200) {
+      throw new Error("Translation service unavailable");
+    }
+
+    lastTranslation =
+      data.responseData.translatedText;
+
+    result.textContent = lastTranslation;
+
+    statusText.textContent = "Translation completed!";
+
+    saveHistory(text, lastTranslation);
+
+  } catch (error) {
+
+    result.textContent =
+      "Translation failed. Please check internet and try again.";
+
+    statusText.textContent = error.message;
+
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function startVoice() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusText.textContent =
+      "Voice input is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang =
+    direction.value === "ja|hi" ? "ja-JP" : "hi-IN";
+
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "Listening...";
+  };
+
+  recognition.onresult = (event) => {
+    input.value =
+      event.results[0][0].transcript;
+    statusText.textContent = "Voice received!";
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent =
+      "Voice error. Check microphone permission.";
+  };
+
+  recognition.start();
+}
+
+function speakResult() {
+
+  if (!lastTranslation) {
+    statusText.textContent = "Translate something first.";
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Speech is not supported.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(
+    lastTranslation
+  );
+
+  speech.lang =
+    direction.value === "ja|hi" ? "hi-IN" : "ja-JP";
+
+  speechSynthesis.speak(speech);
+}
+
+function clearText() {
+  input.value = "";
+  result.textContent = "Translation will appear here.";
+  lastTranslation = "";
+  statusText.textContent = "Cleared.";
+}
+
+function saveHistory(original, translated) {
+
+  let history = JSON.parse(
+    localStorage.getItem("history") || "[]"
+  );
+
+  history.unshift({
+    original,
+    translated
+  });
+
+  history = history.slice(0, 30);
+
+  localStorage.setItem(
+    "history",
+    JSON.stringify(history)
+  );
+
+  showHistory();
+}
+
+function showHistory() {
+
+  const history = JSON.parse(
+    localStorage.getItem("history") || "[]"
+  );
+
+  document.getElementById("history").innerHTML =
+    history.map(item =>
+      `<div class="word">
+        ${escapeHTML(item.original)}
+        <br>↓<br>
+        ${escapeHTML(item.translated)}
+      </div>`
+    ).join("") || "No history yet.";
+}
+
+function saveFavorite() {
+
+  if (!lastTranslation) {
+    statusText.textContent = "Translate something first.";
+    return;
+  }
+
+  let favorites = JSON.parse(
+    localStorage.getItem("favorites") || "[]"
+  );
+
+  favorites.unshift({
+    original: input.value,
+    translated: lastTranslation
+  });
+
+  localStorage.setItem(
+    "favorites",
+    JSON.stringify(favorites.slice(0, 50))
+  );
+
+  showFavorites();
+
+  statusText.textContent = "Saved to favorites!";
+}
+
+function showFavorites() {
+
+  const favorites = JSON.parse(
+    localStorage.getItem("favorites") || "[]"
+  );
+
+  document.getElementById("favorites").innerHTML =
+    favorites.map(item =>
+      `<div class="word">
+        ${escapeHTML(item.original)}
+        = ${escapeHTML(item.translated)}
+      </div>`
+    ).join("") || "No favorites yet.";
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function clearHistory() {
+  localStorage.removeItem("history");
+  showHistory();
+}
+
+function toggleMenu() {
+  const menu = document.getElementById("menuPanel");
+
+  menu.style.display =
+    menu.style.display === "block" ? "none" : "block";
+}
+
+function goToSection(id) {
+  const sections = {
+    translator: "translator",
+    dictionary: "dictionarySection",
+    favorites: "favoritesSection",
+    history: "historySection",
+    numberConverter: "numberConverter"
+  };
+
+  document.getElementById(sections[id]).scrollIntoView({
+    behavior: "smooth"
+  });
+
+  document.getElementById("menuPanel").style.display = "none";
+}
+showDictionary();
+showHistory();
+showFavorites();
+
+</script>
+<!-- Japanese Number Converter -->
+  <div class="card" id="numberConverter" style="padding:15px; margin:15px 0; border:1px solid #ccc; border-radius:12px;">
+  <h2>🔢 Japanese Number Converter</h2>
+  <p>अपना नंबर लिखें:</p>
+
+  <input
+    type="number"
+    id="numberInput"
+    min="0"
+    max="999999999"
+    placeholder="जैसे 25"
+    style="width:100%; padding:12px; font-size:18px; box-sizing:border-box;"
+  >
+
+  <div id="numberResult" style="margin-top:15px;">
+    यहाँ जापानी नंबर दिखाई देगा।
+  </div>
+</div>
+<script>
+function convertJapaneseNumber(n) {
+  const digits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  const smallUnits = ["", "十", "百", "千"];
+
+  function groupToJapanese(num) {
+    if (num === 0) return "";
+    let result = "";
+    let place = 0;
+
+    while (num > 0) {
+      const digit = num % 10;
+      if (digit !== 0) {
+        if (place === 0) {
+          result = digits[digit] + result;
+        } else {
+          result = (digit === 1 ? "" : digits[digit]) +
+                   smallUnits[place] + result;
+        }
+      }
+      num = Math.floor(num / 10);
+      place++;
+    }
+    return result;
+  }
+
+  if (n === 0) return ["零", "Rei", "रेई"];
+
+  const units = [
+    [100000000, "億"],
+    [10000, "万"],
+    [1, ""]
+  ];
+
+  let result = "";
+  for (const [value, unit] of units) {
+    const group = Math.floor(n / value);
+    if (group > 0) {
+      result += groupToJapanese(group) + unit;
+      n %= value;
+    }
+  }
+
+  const romajiMap = {
+    "一":"Ichi","二":"Ni","三":"San","四":"Yon","五":"Go",
+    "六":"Roku","七":"Nana","八":"Hachi","九":"Kyuu",
+    "十":"Juu","百":"Hyaku","千":"Sen","万":"Man","億":"Oku"
+  };
+
+  let romaji = "";
+  for (const char of result) {
+    romaji += (romajiMap[char] || "") + " ";
+  }
+
+  return [result, romaji.trim(), "संख्या " + result];
+}
+
+document.getElementById("numberInput").addEventListener("input", function() {
+  const n = Number(this.value);
+  const output = document.getElementById("numberResult");
+
+  if (this.value === "" || !Number.isInteger(n) || n < 0 || n > 999999999) {
+    output.innerHTML = "कृपया 0 से 999,999,999 तक नंबर लिखें।";
+    return;
+  }
+
+  const answer = convertJapaneseNumber(n);
+
+  output.innerHTML =
+    "<h3>जापानी: " + answer[0] + "</h3>" +
+    "<p>Romaji: " + answer[1] + "</p>" +
+    "<p>हिंदी: " + answer[2] + "</p>";
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(function() {
+        console.log("Service Worker Registered");
+      })
+      .catch(function(error) {
+        console.log("Service Worker Error:", error);
+      });
+  });
+}
+</script>
+</body>
+</html>
